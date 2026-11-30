@@ -5215,6 +5215,87 @@ img {
       </div>
     </div>
   </footer><script src="assets/js/main.js"></script><script src="js/services-toggle.js"></script>
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+  const oldForm = document.getElementById("contact-form");
+  if (!oldForm) return;
+
+  // Purane main.js ke duplicate handler ko hatane ke liye form clone karein
+  const form = oldForm.cloneNode(true);
+  oldForm.parentNode.replaceChild(form, oldForm);
+
+  // WhatsApp button dubara attach karein
+  const waBtn = form.querySelector("#btn-enquire-whatsapp");
+  if (waBtn) {
+    waBtn.addEventListener("click", function () {
+      const name = (form.querySelector('[name="name"]')?.value || "").trim();
+      const service = (form.querySelector('[name="service"]')?.value || "").trim();
+      const msg = `Hey WeDo!! My name is ${name || "a client"}. I need consultation for ${service || "certification"}.`;
+      window.open("https://wa.me/919953570505?text=" + encodeURIComponent(msg), "_blank");
+    });
+  }
+
+  // Form submit ko seedha /api/contact (MongoDB + Hostinger Email) se jodein
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const origText = submitBtn ? submitBtn.textContent : "Submit Enquiry";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+    }
+
+    const fd = new FormData(form);
+    const name = (fd.get("name") || "").trim();
+    const email = (fd.get("email") || "").trim();
+    const code = (fd.get("country_code") || "+91").trim();
+    const rawPhone = (fd.get("phone") || "").trim();
+    const service = (fd.get("service") || "").trim();
+    const message = (fd.get("message") || "").trim();
+
+    const payload = {
+      name,
+      email,
+      phone: code === "other" ? rawPhone : `${code} ${rawPhone}`,
+      service,
+      message,
+    };
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      const alertBox = document.getElementById("form-alert");
+      if (res.ok && data.success) {
+        if (alertBox) {
+          alertBox.style.display = "block";
+          alertBox.style.background = "#ecfdf5";
+          alertBox.style.border = "1px solid #10b981";
+          alertBox.style.color = "#065f46";
+          alertBox.style.padding = "12px";
+          alertBox.style.borderRadius = "8px";
+          alertBox.style.marginBottom = "12px";
+          alertBox.innerHTML = "<strong>✓ Enquiry Sent!</strong> Our senior regulatory consultant will contact you within 2 hours.";
+        }
+        form.reset();
+      } else {
+        alert("Error: " + (data.message || "Enquiry send nahi ho payi."));
+      }
+    } catch (err) {
+      alert("Server se connection nahi ho paya! Please try again.");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origText;
+      }
+    }
+  });
+});
+</script>
   <style id="wedo-phone-3col-services">
 @media (max-width: 820px) {
   header nav.open {
