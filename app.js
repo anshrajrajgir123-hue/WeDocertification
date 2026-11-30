@@ -4,8 +4,15 @@ const express = require("express");
 const cors = require("cors");
 const nodemailer = require("nodemailer");
 
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  "mongodb+srv://wedocertifications_db_user:fZ071uL8XcJej3cK@wedocertification.vkojimi.mongodb.net/wedo?retryWrites=true&w=majority";
+
+const SMTP_USER = process.env.EMAIL_USER || "info@wedocertification.com";
+const SMTP_PASS = process.env.EMAIL_PASS || "9953@Wedo570505";
+
 mongoose
-  .connect(process.env.MONGODB_URI || "mongodb+srv://wedocertifications_db_user:fZ071uL8XcJej3cK@wedocertification.vkojimi.mongodb.net/wedo?retryWrites=true&w=majority")
+  .connect(MONGODB_URI)
   .then(() => console.log("MongoDB Connected Successfully!"))
   .catch((err) => console.log("MongoDB Connection Error:", err));
 
@@ -36,9 +43,17 @@ const mailTransporter = nodemailer.createTransport({
   port: 465,
   secure: true,
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: SMTP_USER,
+    pass: SMTP_PASS,
   },
+});
+
+mailTransporter.verify((err) => {
+  if (err) {
+    console.error("SMTP Verify Error:", err.message);
+  } else {
+    console.log("SMTP Server Ready:", SMTP_USER);
+  }
 });
 
 app.get(["/", "/index.html", "/main.html"], (req, res) => {
@@ -96,9 +111,9 @@ app.post("/api/contact", async (req, res) => {
 
     // Send Email Notification to info@wedocertification.com
     try {
-      await mailTransporter.sendMail({
-        from: `"WeDo Certification" <${process.env.EMAIL_USER}>`,
-        to: process.env.EMAIL_USER,
+      const info = await mailTransporter.sendMail({
+        from: `"WeDo Certification" <${SMTP_USER}>`,
+        to: SMTP_USER,
         subject: `New Inquiry: ${service || "Website Consultation"} - ${name}`,
         html: `
           <h3>New Website Inquiry - WeDo Certification</h3>
@@ -109,8 +124,13 @@ app.post("/api/contact", async (req, res) => {
           <p><strong>Message:</strong> ${message || "N/A"}</p>
         `,
       });
+      console.log("Email sent successfully:", info.messageId);
     } catch (mailErr) {
       console.error("Email send error:", mailErr);
+      return res.status(500).json({
+        success: false,
+        message: "Enquiry saved in DB, but email failed: " + mailErr.message,
+      });
     }
 
     return res.status(201).json({ success: true, message: "Enquiry saved successfully!" });
