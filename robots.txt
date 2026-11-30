@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wedocertification.com/sitemap.xml
+Sitemap: https://www.wedocertification.com/sitemap.xml
