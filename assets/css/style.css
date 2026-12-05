@@ -207,7 +207,7 @@ nav a.nav-link.active {
   gap: 14px;
 }
 
-.theme-toggle {
+ {
   background: none;
   border: 1.5px solid var(--line);
   color: var(--text);
@@ -221,7 +221,7 @@ nav a.nav-link.active {
   transition: 0.2s;
 }
 
-.theme-toggle:hover {
+:hover {
   border-color: var(--green);
   color: var(--green);
 }
@@ -2174,3 +2174,120 @@ li:has(.dropdown-menu) {
 /* LOGO_FIT_FIX /
 img[src='assets/images/services/new_logos/custom/'] { object-fit: contain !important; background: #ffffff !important; border-radius: 6px !important; padding: 2px !important; }
 header nav img[src*='assets/images/services/new_logos/custom/'] { width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important; padding: 1px !important; }
+
+/* ================= GLOBAL DARK MODE FIX (ALL PAGES) ================= */
+.theme-toggle,
+#theme-toggle,
+.dark-mode-toggle,
+[data-theme-toggle] {
+  display: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --alt: #111827;
+    --card: #182234;
+    --surface-soft: #1e293b;
+    --text: #f1f5f9;
+    --heading: #f8fafc;
+    --muted: #94a3b8;
+    --line: #283548;
+    --blue: #38bdf8;
+    --green: #34d399;
+    color-scheme: dark;
+  }
+
+  :root:not([data-theme="light"]) body {
+    background: #0b1120 !important;
+    color: #f1f5f9 !important;
+  }
+
+  /* Header & Navigation */
+  :root:not([data-theme="light"]) header,
+  :root:not([data-theme="light"]) .header {
+    background: #0b1120 !important;
+    border-bottom-color: #283548 !important;
+  }
+
+  :root:not([data-theme="light"]) header .logo span,
+  :root:not([data-theme="light"]) .nav-link,
+  :root:not([data-theme="light"]) .mega-trigger {
+    color: #e2e8f0 !important;
+  }
+
+  :root:not([data-theme="light"]) .logo img,
+  :root:not([data-theme="light"]) .header-emblem-img {
+    background: #ffffff;
+    padding: 3px 6px;
+    border-radius: 8px;
+  }
+
+  /* Blog & Article Pages */
+  :root:not([data-theme="light"]) .article-header {
+    background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%) !important;
+    border-bottom-color: #283548 !important;
+  }
+
+  :root:not([data-theme="light"]) .article-header h1,
+  :root:not([data-theme="light"]) .article-prose h2,
+  :root:not([data-theme="light"]) .article-prose h3,
+  :root:not([data-theme="light"]) .article-main-card strong,
+  :root:not([data-theme="light"]) .article-sidebar h3,
+  :root:not([data-theme="light"]) .article-sidebar h4 {
+    color: #f8fafc !important;
+  }
+
+  :root:not([data-theme="light"]) .article-prose,
+  :root:not([data-theme="light"]) .article-prose p,
+  :root:not([data-theme="light"]) .article-prose li,
+  :root:not([data-theme="light"]) .article-header p,
+  :root:not([data-theme="light"]) .article-breadcrumbs,
+  :root:not([data-theme="light"]) .article-sidebar p {
+    color: #cbd5e1 !important;
+  }
+
+  :root:not([data-theme="light"]) .article-main-card,
+  :root:not([data-theme="light"]) .article-sidebar > div,
+  :root:not([data-theme="light"]) .detail-card,
+  :root:not([data-theme="light"]) .sidebar-box,
+  :root:not([data-theme="light"]) .quote-container,
+  :root:not([data-theme="light"]) .related-service-card {
+    background: #182234 !important;
+    border-color: #283548 !important;
+    color: #f1f5f9 !important;
+  }
+
+  :root:not([data-theme="light"]) .faq-box,
+  :root:not([data-theme="light"]) .benefit-card,
+  :root:not([data-theme="light"]) .article-sidebar a[href*="../services/"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+
+  :root:not([data-theme="light"]) .faq-box h3 {
+    color: #38bdf8 !important;
+  }
+
+  /* Forms, Inputs & Selects (Blog + Service Detail + Contact) */
+  :root:not([data-theme="light"]) input,
+  :root:not([data-theme="light"]) textarea,
+  :root:not([data-theme="light"]) select {
+    background: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+
+  :root:not([data-theme="light"]) input::placeholder,
+  :root:not([data-theme="light"]) textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Service Detail Highlight Box */
+  :root:not([data-theme="light"]) #quote-section div[style*="background:#f0f7ff"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #38bdf8 !important;
+  }
+}
