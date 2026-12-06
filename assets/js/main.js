@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const style = document.createElement('style');
     style.id = 'wedo-global-nav-fix';
     style.textContent = `
-      header .wrap { position: relative !important; }
+      header, header .wrap { position: relative !important; overflow: visible !important; }
       header .logo {
         display: inline-flex !important;
         flex-direction: row !important;
@@ -436,12 +436,24 @@ document.addEventListener('DOMContentLoaded', function () {
     headerWrap.insertBefore(menuBtn, nav);
   }
   if (menuBtn && nav && !menuBtn.dataset.wdBound) {
-    menuBtn.dataset.wdBound = '1';
-    menuBtn.addEventListener('click', function (e) {
+    // Purane inline onclick aur duplicate script listeners hatakar sirf ek clean toggle lagayein
+    menuBtn.removeAttribute('onclick');
+    const cleanBtn = menuBtn.cloneNode(true);
+    menuBtn.parentNode.replaceChild(cleanBtn, menuBtn);
+    cleanBtn.dataset.wdBound = '1';
+
+    cleanBtn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
       const isOpen = nav.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      cleanBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('open') && !nav.contains(e.target) && !cleanBtn.contains(e.target)) {
+        nav.classList.remove('open');
+        cleanBtn.setAttribute('aria-expanded', 'false');
+      }
     });
   }
 
