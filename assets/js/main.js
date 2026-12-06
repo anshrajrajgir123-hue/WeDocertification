@@ -3,7 +3,10 @@ document.addEventListener('DOMContentLoaded', function () {
   const isSubDir = /\/(services|blog)\//.test(window.location.pathname);
   const pfx = isSubDir ? '../' : '';
 
-  // 1. Remove any stray theme/moon toggle buttons
+  // 1. Remove stray theme toggles & clear stale forced-light attribute
+  if (document.documentElement.getAttribute('data-theme') === 'light') {
+    document.documentElement.removeAttribute('data-theme');
+  }
   document.querySelectorAll('#theme-toggle, .theme-toggle, .dark-mode-toggle, [data-theme-toggle]').forEach(function (el) {
     el.remove();
   });
@@ -281,6 +284,35 @@ document.addEventListener('DOMContentLoaded', function () {
           color: #f1f5f9 !important;
         }
         :root:not([data-theme="light"]) .faq-box h3 { color: #38bdf8 !important; }
+        :root:not([data-theme="light"]) .blog-hero {
+          background: linear-gradient(135deg, #071326 0%, #0b2239 55%, #072f2b 100%) !important;
+          color: #f8fafc !important;
+        }
+        :root:not([data-theme="light"]) .blog-hero-title { color: #f8fafc !important; }
+        :root:not([data-theme="light"]) .blog-hero-sub { color: #cbd5e1 !important; }
+        :root:not([data-theme="light"]) .blog-filter-btn {
+          background: #182234 !important;
+          color: #cbd5e1 !important;
+          border-color: #283548 !important;
+        }
+        :root:not([data-theme="light"]) .blog-filter-btn.active {
+          background: linear-gradient(135deg, #153E82 0%, #0284c7 100%) !important;
+          color: #ffffff !important;
+          border-color: transparent !important;
+        }
+        :root:not([data-theme="light"]) .blog-filter-count {
+          background: rgba(255, 255, 255, 0.14) !important;
+          color: #e2e8f0 !important;
+        }
+        :root:not([data-theme="light"]) .blog-card-title { color: #f8fafc !important; }
+        :root:not([data-theme="light"]) .blog-card-excerpt,
+        :root:not([data-theme="light"]) .blog-card-meta-item { color: #94a3b8 !important; }
+        :root:not([data-theme="light"]) .blog-card-footer { border-top-color: #283548 !important; }
+        :root:not([data-theme="light"]) .article-layout { background: #0b1120 !important; }
+        :root:not([data-theme="light"]) .article-main-card span,
+        :root:not([data-theme="light"]) .article-header span,
+        :root:not([data-theme="light"]) .article-header strong,
+        :root:not([data-theme="light"]) .article-sidebar p { color: #cbd5e1 !important; }
         :root:not([data-theme="light"]) input,
         :root:not([data-theme="light"]) textarea,
         :root:not([data-theme="light"]) select {
@@ -370,6 +402,17 @@ document.addEventListener('DOMContentLoaded', function () {
     `;
     document.head.appendChild(style);
   }
+// Ensure office photo loads on both About & Home pages
+  document.querySelectorAll('img[alt*="Office" i], #about img.photo').forEach(function (img) {
+    if (!img.complete || img.naturalWidth === 0 || (img.getAttribute('src') || '').indexOf('about-office') !== -1) {
+      img.setAttribute('data-fallbacks', pfx + 'wedo-office.jpeg,' + pfx + 'wedo-office.png');
+      img.onerror = function () {
+        var f = (this.getAttribute('data-fallbacks') || '').split(',').filter(Boolean);
+        if (f.length) { this.setAttribute('data-fallbacks', f.slice(1).join(',')); this.src = f[0]; }
+      };
+      img.src = pfx + 'wedo-office.jpg';
+    }
+  });
 
   // 3. Sync Header Logo to match Homepage (wedo-emblem.png + WeDo)
   const logoEl = document.querySelector('header .logo');
@@ -534,21 +577,21 @@ document.addEventListener('DOMContentLoaded', function () {
       '      <h3 class="ref-block-title">Contact Us</h3>' +
       '      <div class="ref-title-bar"></div>' +
       '      <div class="ref-contact-item">' +
-      '        <div class="ref-contact-icon">📍</div>' +
+      '        <div class="ref-contact-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>' +
       '        <div>' +
       '          <div class="ref-contact-label">CORPORATE OFFICE</div>' +
       '          <div class="ref-contact-desc">351, Ground Floor, Ward No. 12, Sec-37, Noida, Uttar Pradesh, 201303<br><span style="opacity:0.78;font-size:12.5px;">Regd. Office: V-235/A, Street No. 1, Arvind Nagar, Ghonda, Delhi &ndash; 110053</span></div>' +
       '        </div>' +
       '      </div>' +
       '      <div class="ref-contact-item">' +
-      '        <div class="ref-contact-icon">📞</div>' +
+      '        <div class="ref-contact-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></div>' +
       '        <div>' +
       '          <div class="ref-contact-label">PHONE</div>' +
       '          <div class="ref-contact-desc"><a href="tel:+919953570505">+91 99535 70505</a><a href="tel:+919953580505">+91 99535 80505</a></div>' +
       '        </div>' +
       '      </div>' +
       '      <div class="ref-contact-item">' +
-      '        <div class="ref-contact-icon">✉️</div>' +
+      '        <div class="ref-contact-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></div>' +
       '        <div>' +
       '          <div class="ref-contact-label">EMAIL</div>' +
       '          <div class="ref-contact-desc"><a href="mailto:info@wedocertification.com">info@wedocertification.com</a></div>' +
@@ -583,6 +626,14 @@ document.addEventListener('DOMContentLoaded', function () {
       '        <li><a href="https://nabl-india.org/" target="_blank" rel="noopener noreferrer"><span class="ref-star-icon">&#9733;</span> NABL INDIA</a></li>' +
       '        <li><a href="https://www.beeindia.gov.in/" target="_blank" rel="noopener noreferrer"><span class="ref-star-icon">&#9733;</span> BEE INDIA</a></li>' +
       '        <li><a href="https://steel.gov.in/" target="_blank" rel="noopener noreferrer"><span class="ref-star-icon">&#9733;</span> MINISTRY OF STEEL</a></li>' +
+      '      </ul>' +
+      '      <h3 class="ref-block-title" style="margin-top:26px;">Important Links</h3>' +
+      '      <div class="ref-title-bar"></div>' +
+      '      <ul class="ref-star-list">' +
+      '        <li><a href="' + pfx + 'privacy-policy.html"><span class="ref-star-icon">&#9733;</span> PRIVACY POLICY</a></li>' +
+      '        <li><a href="' + pfx + 'refund-policy.html"><span class="ref-star-icon">&#9733;</span> REFUND POLICY</a></li>' +
+      '        <li><a href="' + pfx + 'copyright-policy.html"><span class="ref-star-icon">&#9733;</span> COPYRIGHT POLICY</a></li>' +
+      '        <li><a href="' + pfx + 'terms-of-use.html"><span class="ref-star-icon">&#9733;</span> TERMS OF USE</a></li>' +
       '      </ul>' +
       '    </div>' +
       '  </div>' +

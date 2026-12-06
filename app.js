@@ -33,8 +33,8 @@ app.use((req, res, next) => {
 });
 
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "50kb" }));
+app.use(express.urlencoded({ extended: true, limit: "50kb" }));
 app.use(express.static(__dirname));
 
 // Hostinger SMTP Email Setup (info@wedocertification.com)
@@ -55,6 +55,52 @@ mailTransporter.verify((err) => {
     console.log("SMTP Server Ready:", SMTP_USER);
   }
 });
+
+// ================= SECURITY HELPERS (RATE LIMIT & SANITIZATION) =================
+const RATE_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const MAX_REQUESTS_PER_IP = 5;
+const DUPLICATE_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes per phone/email
+const ipTracker = new Map();
+
+function contactRateLimiter(req, res, next) {
+  const ip = req.ip || req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const timestamps = (ipTracker.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
+
+  if (timestamps.length >= MAX_REQUESTS_PER_IP) {
+    return res.status(429).json({
+      success: false,
+      message: "Too many enquiries from your network. Please try again after 15 minutes.",
+    });
+  }
+
+  timestamps.push(now);
+  ipTracker.set(ip, timestamps);
+
+  // Periodic cleanup to prevent memory growth
+  if (ipTracker.size > 2000) {
+    for (const [key, list] of ipTracker.entries()) {
+      const valid = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+      if (valid.length === 0) ipTracker.delete(key);
+      else ipTracker.set(key, valid);
+    }
+  }
+  next();
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizePhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
 
 app.get(["/", "/index.html", "/main.html"], (req, res) => {
   res.sendFile(__dirname + "/main.html");
@@ -82,31 +128,62 @@ const contactSchema = new mongoose.Schema({
   name: String,
   email: String,
   phone: String,
+  normalizedPhone: { type: String, index: true },
   service: String,
   message: String,
+  ip: String,
   createdAt: { type: Date, default: Date.now },
 });
 
 const Contact = mongoose.model("Contact", contactSchema);
 
-// POST API for Contact / Consultation Form
-app.post("/api/contact", async (req, res) => {
+// POST API for Contact / Consultation Form (Protected)
+app.post("/api/contact", contactRateLimiter, async (req, res) => {
   try {
     const body = req.body || {};
-    const name = body.name || body.fullName || body.full_name || "";
-    const email = body.email || "";
-    const phone = body.phone || body.modal_phone || body.mobile || body.phone_number || "";
-    const service = body.service || body.subject || "";
-    const message = body.message || body.details || "";
+    const name = String(body.name || body.fullName || body.full_name || "").trim().slice(0, 100);
+    const email = String(body.email || "").trim().toLowerCase().slice(0, 120);
+    const phone = String(body.phone || body.modal_phone || body.mobile || body.phone_number || "").trim().slice(0, 25);
+    const service = String(body.service || body.subject || "").trim().slice(0, 120);
+    const message = String(body.message || body.details || "").trim().slice(0, 2000);
+    const normalizedPhone = normalizePhone(phone);
 
-    if (!name || !phone) {
+    if (!name || normalizedPhone.length < 7) {
       return res.status(400).json({
         success: false,
-        message: "Name and Phone are required. Received: " + JSON.stringify(body),
+        message: "Valid Name and Phone number are required.",
       });
     }
 
-    const newContact = new Contact({ name, email, phone, service, message });
+    // Block duplicate submission from same phone or email within cooldown window
+    const cooldownSince = new Date(Date.now() - DUPLICATE_COOLDOWN_MS);
+    const duplicateFilters = [{ normalizedPhone }];
+    if (email) {
+      duplicateFilters.push({ email });
+    }
+
+    const recentDuplicate = await Contact.findOne({
+      createdAt: { $gte: cooldownSince },
+      $or: duplicateFilters,
+    }).lean();
+
+    if (recentDuplicate) {
+      return res.status(429).json({
+        success: false,
+        message: "Your enquiry has already been received. Please wait 15 minutes before submitting again.",
+      });
+    }
+
+    const clientIp = req.ip || req.headers["x-forwarded-for"] || "";
+    const newContact = new Contact({
+      name,
+      email,
+      phone,
+      normalizedPhone,
+      service,
+      message,
+      ip: String(clientIp).slice(0, 64),
+    });
     await newContact.save();
 
     // Send Email Notification to info@wedocertification.com
@@ -117,11 +194,11 @@ app.post("/api/contact", async (req, res) => {
         subject: `New Inquiry: ${service || "Website Consultation"} - ${name}`,
         html: `
           <h3>New Website Inquiry - WeDo Certification</h3>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Phone:</strong> ${phone}</p>
-          <p><strong>Email:</strong> ${email || "Not provided"}</p>
-          <p><strong>Service:</strong> ${service || "Not specified"}</p>
-          <p><strong>Message:</strong> ${message || "N/A"}</p>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email || "Not provided")}</p>
+          <p><strong>Service:</strong> ${escapeHtml(service || "Not specified")}</p>
+          <p><strong>Message:</strong> ${escapeHtml(message || "N/A")}</p>
         `,
       });
       console.log("Email sent successfully:", info.messageId);
@@ -129,7 +206,7 @@ app.post("/api/contact", async (req, res) => {
       console.error("Email send error:", mailErr);
       return res.status(500).json({
         success: false,
-        message: "Enquiry saved in DB, but email failed: " + mailErr.message,
+        message: "Enquiry saved in DB, but email notification failed.",
       });
     }
 
