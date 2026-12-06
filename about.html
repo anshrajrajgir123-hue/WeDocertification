@@ -181,7 +181,7 @@
           </ul>
         </div>
         <div class="photo-wrapper">
-          <img class="photo" src="assets/images/about-office.jpeg" alt="WeDo Corporate Office" width="960" height="720">
+          <img class="photo" src="wedo-office.jpg" data-fallbacks="wedo-office.jpeg,wedo-office.png,assets/images/wedo-office.jpg" alt="WeDo Corporate Office" width="960" height="720" onerror="var f=(this.getAttribute('data-fallbacks')||'').split(',').filter(Boolean);if(f.length){var n=f.shift();this.setAttribute('data-fallbacks',f.join(','));this.src=n;}">
           <div class="experience-badge">
             <b>10+</b>
             <span>Years Experience</span>
@@ -236,8 +236,9 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js"></script>
-<script src="assets/js/compact-menu.js"></script><script src=" /js/services-toggle.js></script></body>
+ <script src="assets/js/main.js"></script>
+  <script src="assets/js/compact-menu.js"></script>
+</body>
 </html>
 
 
