@@ -66,6 +66,69 @@
       margin-bottom: 8px;
     }
   </style>
+<style id="phone-field-fix">
+  /* 1. Service pages par Email aur Phone ko ek hi line mein chipakne se rokein - dono ko full width alag row dein */
+  div:has(> div > input[type="email"]),
+  div:has(> div > input[name*="email"]),
+  .form-row:has(input[type="email"]),
+  .grid-2:has(input[type="email"]) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  /* Email box ko poori 100% width dein */
+  input[type="email"],
+  input[name*="email"],
+  input[id*="email"] {
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  /* Phone row wrapper ko clean flex layout dein */
+  div:has(> select[name*="code"]),
+  div:has(> select[id*="code"]),
+  div:has(> select[class*="code"]),
+  div:has(> select[name*="country"]),
+  div:has(> select[id*="country"]),
+  .phone-input-group,
+  .phone-field-wrap,
+  .phone-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  /* Country code dropdown ko compact aur clean rakhein */
+  select[name*="code"],
+  select[id*="code"],
+  select[class*="code"],
+  select[name*="country"],
+  select[id*="country"] {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    flex: 0 0 76px !important;
+    padding: 10px 6px !important;
+    font-size: 14px !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  /* Phone number input ko bachi hui poori width dein */
+  input[type="tel"],
+  input[name*="phone"],
+  input[id*="phone"],
+  input[name*="mobile"],
+  input[id*="mobile"] {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 15px !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+  }
+</style>
 </head>
 <body>
   
@@ -191,16 +254,16 @@
               </div>
               <div style="display:flex;gap:6px;margin-bottom:12px;">
                 <select name="country_code" style="width:105px;flex-shrink:0;padding:10px 4px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:600;background:#fff;cursor:pointer;">
-                  <option value="+91" selected>🇮🇳 +91</option>
-                  <option value="+1">🇺🇸 +1</option>
-                  <option value="+44">🇬🇧 +44</option>
-                  <option value="+971">🇦🇪 +971</option>
-                  <option value="+966">🇸🇦 +966</option>
-                  <option value="+49">🇩🇪 +49</option>
-                  <option value="+33">🇫🇷 +33</option>
-                  <option value="+65">🇸🇬 +65</option>
-                  <option value="+86">🇨🇳 +86</option>
-                  <option value="+81">🇯🇵 +81</option>
+                  <option value="+91" selected>+91</option>
+                  <option value="+1">+1</option>
+                  <option value="+44">+44</option>
+                  <option value="+971">+971</option>
+                  <option value="+966">+966</option>
+                  <option value="+49">+49</option>
+                  <option value="+33">+33</option>
+                  <option value="+65">+65</option>
+                  <option value="+86">+86</option>
+                  <option value="+81">+81</option>
                   <option value="other">🌐 (+)</option>
                 </select>
                 <input type="tel" placeholder="Mobile No. *" required style="flex:1;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;box-sizing:border-box;">

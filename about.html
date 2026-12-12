@@ -8,7 +8,70 @@
   <link rel="icon" type="image/svg+xml" href="assets/images/favicon.jpeg">
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/compact-menu.css"></head>
+<link rel="stylesheet" href="assets/css/compact-menu.css"><style id="phone-field-fix">
+  /* 1. Service pages par Email aur Phone ko ek hi line mein chipakne se rokein - dono ko full width alag row dein */
+  div:has(> div > input[type="email"]),
+  div:has(> div > input[name*="email"]),
+  .form-row:has(input[type="email"]),
+  .grid-2:has(input[type="email"]) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  /* Email box ko poori 100% width dein */
+  input[type="email"],
+  input[name*="email"],
+  input[id*="email"] {
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  /* Phone row wrapper ko clean flex layout dein */
+  div:has(> select[name*="code"]),
+  div:has(> select[id*="code"]),
+  div:has(> select[class*="code"]),
+  div:has(> select[name*="country"]),
+  div:has(> select[id*="country"]),
+  .phone-input-group,
+  .phone-field-wrap,
+  .phone-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  /* Country code dropdown ko compact aur clean rakhein */
+  select[name*="code"],
+  select[id*="code"],
+  select[class*="code"],
+  select[name*="country"],
+  select[id*="country"] {
+    width: 76px !important;
+    min-width: 76px !important;
+    max-width: 76px !important;
+    flex: 0 0 76px !important;
+    padding: 10px 6px !important;
+    font-size: 14px !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  /* Phone number input ko bachi hui poori width dein */
+  input[type="tel"],
+  input[name*="phone"],
+  input[id*="phone"],
+  input[name*="mobile"],
+  input[id*="mobile"] {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 15px !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+  }
+</style>
+</head>
 <body>
 
 <div class="topbar"><div class="wrap" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; font-size:13px; padding:7px 20px;">
