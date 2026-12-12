@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeDo Admin - Manage Regulatory Updates</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f7fa; margin: 0; padding: 20px; color: #1e293b; }
+    .container { max-width: 650px; margin: 20px auto; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    h2 { margin-top: 0; color: #0f3d68; }
+    label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
+    input[type="text"], input[type="password"], input[type="file"] {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 15px;
+    }
+    button {
+      margin-top: 18px; background: #0f3d68; color: #fff; border: none; padding: 12px 20px;
+      border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%;
+    }
+    button:hover { background: #16528a; }
+    .msg { margin-top: 12px; font-weight: 600; font-size: 14px; }
+    .list { margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; gap: 10px; }
+    .item a { color: #0f3d68; text-decoration: none; font-weight: 500; }
+    .del-btn { width: auto; margin: 0; background: #dc2626; padding: 6px 12px; font-size: 13px; }
+    .del-btn:hover { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>WeDo Latest Updates Manager</h2>
+    <form id="updateForm">
+      <label>Admin Password</label>
+      <input type="password" id="password" placeholder="Enter admin password" required />
+      <label>Regulatory Update Title</label>
+      <input type="text" id="title" placeholder="e.g., BIS QCO New Notification 2026" required />
+      <label>Attach PDF Document (Max 10MB)</label>
+      <input type="file" id="pdfFile" accept="application/pdf" required />
+      <button type="submit" id="submitBtn">Publish Update & PDF</button>
+      <div class="msg" id="statusMsg"></div>
+    </form>
+    <div class="list">
+      <h3>Live Updates on Website</h3>
+      <div id="updatesList">Loading...</div>
+    </div>
+  </div>
+  <script>
+    const statusMsg = document.getElementById("statusMsg");
+    const updatesList = document.getElementById("updatesList");
+    async function loadUpdates() {
+      const res = await fetch("/api/updates");
+      const data = await res.json();
+      if (!data.updates || data.updates.length === 0) {
+        updatesList.innerHTML = "<p style='color:#64748b'>No updates published yet.</p>";
+        return;
+      }
+      updatesList.innerHTML = data.updates.map(u => `
+        <div class="item">
+          <div>
+            ${u.pdfUrl ? `<a href="${u.pdfUrl}" target="_blank">${u.title} (View PDF)</a>` : u.title}
+          </div>
+          <button class="del-btn" onclick="deleteUpdate('${u.id}')">Delete</button>
+        </div>
+      `).join("");
+    }
+    document.getElementById("updateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      statusMsg.textContent = "";
+      const formData = new FormData();
+      formData.append("password", document.getElementById("password").value);
+      formData.append("title", document.getElementById("title").value);
+      formData.append("pdf", document.getElementById("pdfFile").files[0]);
+      try {
+        const res = await fetch("/api/updates", { method: "POST", body: formData });
+        const data = await res.json();
+        statusMsg.style.color = data.success ? "#16a34a" : "#dc2626";
+        statusMsg.textContent = data.message;
+        if (data.success) {
+          document.getElementById("title").value = "";
+          document.getElementById("pdfFile").value = "";
+          loadUpdates();
+        }
+      } catch (err) {
+        statusMsg.style.color = "#dc2626";
+        statusMsg.textContent = "Upload failed. Check file size or internet.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Update & PDF";
+      }
+    });
+    async function deleteUpdate(id) {
+      const password = document.getElementById("password").value || prompt("Enter Admin Password to delete:");
+      if (!password) return;
+      const res = await fetch(`/api/updates/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      alert(data.message);
+      if (data.success) loadUpdates();
+    }
+    loadUpdates();
+  </script>
+</body>
+</html>

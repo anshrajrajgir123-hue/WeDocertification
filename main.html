@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2066,7 +2066,7 @@ section {
           <!-- Col 1: BIS & COMPLIANCE SCHEMES (1-7) -->
           <div class="mega-col">
             <h5 class="mega-col-title">
-              <span class="mega-title-icon">🏛️</span> BIS &amp; CORE SCHEMES
+              <span class="mega-title-icon">ðŸ›ï¸</span> BIS &amp; CORE SCHEMES
             </h5>
             <div class="mega-links-list">
               <a href="services/bis-crs-for-electronics-crs.html" class="mega-item">
@@ -2103,7 +2103,7 @@ section {
           <!-- Col 2: GLOBAL & TECHNICAL STANDARDS (8-14) -->
           <div class="mega-col">
             <h5 class="mega-col-title">
-              <span class="mega-title-icon">🔬</span> GLOBAL &amp; TECHNICAL STANDARDS
+              <span class="mega-title-icon">ðŸ”¬</span> GLOBAL &amp; TECHNICAL STANDARDS
             </h5>
             <div class="mega-links-list">
               <a href="services/g-mark-certification.html" class="mega-item">
@@ -2140,7 +2140,7 @@ section {
           <!-- Col 3: CORPORATE, TRADE & CLEARANCES (15-21) -->
           <div class="mega-col">
             <h5 class="mega-col-title">
-              <span class="mega-title-icon">⚖️</span> CORPORATE, TRADE &amp; CLEARANCES
+              <span class="mega-title-icon">âš–ï¸</span> CORPORATE, TRADE &amp; CLEARANCES
             </h5>
             <div class="mega-links-list">
               <a href="services/fssai-license.html" class="mega-item">
@@ -2218,8 +2218,16 @@ section {
 </section>
 
 <div class="ticker">
-  <div><b>LATEST UPDATES:</b> &nbsp; [Add regulatory update 1] &nbsp;|&nbsp; [Add regulatory update 2] &nbsp;|&nbsp; [Add regulatory update 3] &nbsp;|</div>
+  <div><b>LATEST UPDATES:</b> &nbsp; <span id="dynamic-updates-ticker">Loading latest regulatory updates...</span></div>
 </div>
+<script>
+  fetch("/api/updates").then(r=>r.json()).then(d=>{
+    const el=document.getElementById("dynamic-updates-ticker");
+    if(!el)return;
+    if(!d.updates||!d.updates.length){el.textContent="BIS, WPC, EPR & ISI Regulatory Compliance Updates";return;}
+    el.innerHTML=d.updates.map(u=>u.pdfUrl?`<a href="${u.pdfUrl}" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;">${u.title}</a>`:`<span>${u.title}</span>`).join(" &nbsp;|&nbsp; ");
+  }).catch(()=>{});
+</script>
 
 <section id="about">
   <div class="wrap about">
@@ -2894,10 +2902,10 @@ section {
       </div>
       <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
         <a href="tel:+919953570505" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color: #ffffff; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none;">
-          <span>📞</span> +91 99535 70505
+          <span>ðŸ“ž</span> +91 99535 70505
         </a>
         <button type="button" class="js-open-quote-modal" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #0a4d9c, #059669); color: #ffffff; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(5,150,105,0.35);">
-          <span>✉️</span> Get Free Quote
+          <span>âœ‰ï¸</span> Get Free Quote
         </button>
       </div>
     </div>
@@ -3051,7 +3059,7 @@ section {
 
       <form class="welcome-lead-form" id="consultation-form">
         <div id="modal-form-alert" style="display:none;background:#ecfdf5;border:1px solid #10b981;color:#065f46;border-radius:8px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;text-align:left;">
-          <strong>✓ Consultation Booked!</strong> Our senior regulatory advisor will call you within 2 hours.
+          <strong>âœ“ Consultation Booked!</strong> Our senior regulatory advisor will call you within 2 hours.
         </div>
 
         <div class="welcome-field">
@@ -3064,21 +3072,21 @@ section {
 
         <div class="welcome-field welcome-phone-row">
           <select name="modal_country_code" class="welcome-country-select">
-            <option value="+91" selected>🇮🇳 +91 (India)</option>
-            <option value="+1">🇺🇸 +1 (USA)</option>
-            <option value="+1">🇨🇦 +1 (Canada)</option>
-            <option value="+44">🇬🇧 +44 (UK)</option>
-            <option value="+971">🇦🇪 +971 (UAE)</option>
-            <option value="+966">🇸🇦 +966 (Saudi)</option>
-            <option value="+49">🇩🇪 +49 (Germany)</option>
-            <option value="+33">🇫🇷 +33 (France)</option>
-            <option value="+65">🇸🇬 +65 (Singapore)</option>
-            <option value="+86">🇨🇳 +86 (China)</option>
-            <option value="+81">🇯🇵 +81 (Japan)</option>
-            <option value="+61">🇦🇺 +61 (Australia)</option>
-            <option value="+82">🇰🇷 +82 (S. Korea)</option>
-            <option value="+39">🇮🇹 +39 (Italy)</option>
-            <option value="other">🌐 Other (+)</option>
+            <option value="+91" selected>ðŸ‡®ðŸ‡³ +91 (India)</option>
+            <option value="+1">ðŸ‡ºðŸ‡¸ +1 (USA)</option>
+            <option value="+1">ðŸ‡¨ðŸ‡¦ +1 (Canada)</option>
+            <option value="+44">ðŸ‡¬ðŸ‡§ +44 (UK)</option>
+            <option value="+971">ðŸ‡¦ðŸ‡ª +971 (UAE)</option>
+            <option value="+966">ðŸ‡¸ðŸ‡¦ +966 (Saudi)</option>
+            <option value="+49">ðŸ‡©ðŸ‡ª +49 (Germany)</option>
+            <option value="+33">ðŸ‡«ðŸ‡· +33 (France)</option>
+            <option value="+65">ðŸ‡¸ðŸ‡¬ +65 (Singapore)</option>
+            <option value="+86">ðŸ‡¨ðŸ‡³ +86 (China)</option>
+            <option value="+81">ðŸ‡¯ðŸ‡µ +81 (Japan)</option>
+            <option value="+61">ðŸ‡¦ðŸ‡º +61 (Australia)</option>
+            <option value="+82">ðŸ‡°ðŸ‡· +82 (S. Korea)</option>
+            <option value="+39">ðŸ‡®ðŸ‡¹ +39 (Italy)</option>
+            <option value="other">ðŸŒ Other (+)</option>
           </select>
           <input type="tel" name="phone" placeholder="Mobile / Phone Number *" required class="welcome-input welcome-phone-input">
         </div>

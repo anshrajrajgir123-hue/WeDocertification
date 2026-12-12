@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const express = require("express");
 const cors = require("cors");
 const nodemailer = require("nodemailer");
+const multer = require("multer");
 
 const MONGODB_URI =
   process.env.MONGODB_URI ||
@@ -10,6 +11,7 @@ const MONGODB_URI =
 
 const SMTP_USER = process.env.EMAIL_USER || "info@wedocertification.com";
 const SMTP_PASS = process.env.EMAIL_PASS || "9953@Wedo570505";
+const ADMIN_PASS = process.env.ADMIN_PASS || "WeDoAdmin@2026";
 
 mongoose
   .connect(MONGODB_URI)
@@ -37,6 +39,19 @@ app.use(express.json({ limit: "50kb" }));
 app.use(express.urlencoded({ extended: true, limit: "50kb" }));
 app.use(express.static(__dirname));
 
+// Multer setup for PDF upload in memory (Max 10MB)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === "application/pdf") {
+      cb(null, true);
+    } else {
+      cb(new Error("Only PDF files are allowed!"), false);
+    }
+  },
+});
+
 // Hostinger SMTP Email Setup (info@wedocertification.com)
 const mailTransporter = nodemailer.createTransport({
   host: "smtp.hostinger.com",
@@ -57,9 +72,9 @@ mailTransporter.verify((err) => {
 });
 
 // ================= SECURITY HELPERS (RATE LIMIT & SANITIZATION) =================
-const RATE_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const RATE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS_PER_IP = 5;
-const DUPLICATE_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes per phone/email
+const DUPLICATE_COOLDOWN_MS = 15 * 60 * 1000;
 const ipTracker = new Map();
 
 function contactRateLimiter(req, res, next) {
@@ -77,7 +92,6 @@ function contactRateLimiter(req, res, next) {
   timestamps.push(now);
   ipTracker.set(ip, timestamps);
 
-  // Periodic cleanup to prevent memory growth
   if (ipTracker.size > 2000) {
     for (const [key, list] of ipTracker.entries()) {
       const valid = list.filter((ts) => now - ts < RATE_WINDOW_MS);
@@ -102,8 +116,13 @@ function normalizePhone(raw) {
   return digits.length > 10 ? digits.slice(-10) : digits;
 }
 
+// ================= PAGES ROUTES =================
 app.get(["/", "/index.html", "/main.html"], (req, res) => {
   res.sendFile(__dirname + "/main.html");
+});
+
+app.get("/admin", (req, res) => {
+  res.sendFile(__dirname + "/admin.html");
 });
 
 app.get("/api/health", (req, res) => {
@@ -113,17 +132,94 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.get("/api/updates", (req, res) => {
-  res.json({
-    success: true,
-    updates: [
-      "BIS CRS new guidelines updated for electronics.",
-      "WPC ETA approval process simplified.",
-      "EPR Plastic & Battery compliance deadline extended.",
-    ],
-  });
+// ================= LATEST UPDATES & PDF SYSTEM =================
+const updateSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  pdfData: { type: Buffer },
+  pdfName: { type: String },
+  createdAt: { type: Date, default: Date.now },
 });
 
+const RegulatoryUpdate = mongoose.model("RegulatoryUpdate", updateSchema);
+
+// 1. Fetch all updates (without heavy PDF buffer)
+app.get("/api/updates", async (req, res) => {
+  try {
+    const list = await RegulatoryUpdate.find({}, { pdfData: 0 })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean();
+
+    const updates = list.map((item) => ({
+      id: item._id,
+      title: item.title,
+      hasPdf: Boolean(item.pdfName),
+      pdfUrl: item.pdfName ? `/api/updates/${item._id}/pdf` : null,
+      createdAt: item.createdAt,
+    }));
+
+    res.json({ success: true, updates });
+  } catch (err) {
+    console.error("Fetch updates error:", err);
+    res.status(500).json({ success: false, updates: [] });
+  }
+});
+
+// 2. Open PDF directly in browser when user taps an update
+app.get("/api/updates/:id/pdf", async (req, res) => {
+  try {
+    const item = await RegulatoryUpdate.findById(req.params.id);
+    if (!item || !item.pdfData) {
+      return res.status(404).send("PDF not found.");
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${item.pdfName || "update.pdf"}"`);
+    res.send(item.pdfData);
+  } catch (err) {
+    res.status(400).send("Invalid PDF link.");
+  }
+});
+
+// 3. Add new update + PDF (Admin password protected)
+app.post("/api/updates", upload.single("pdf"), async (req, res) => {
+  try {
+    const { password, title } = req.body || {};
+    if (password !== ADMIN_PASS) {
+      return res.status(401).json({ success: false, message: "Wrong Admin Password!" });
+    }
+    if (!title || !title.trim()) {
+      return res.status(400).json({ success: false, message: "Update title is required." });
+    }
+
+    const newUpdate = new RegulatoryUpdate({
+      title: title.trim().slice(0, 200),
+      pdfData: req.file ? req.file.buffer : undefined,
+      pdfName: req.file ? req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_") : undefined,
+    });
+
+    await newUpdate.save();
+    res.status(201).json({ success: true, message: "Update published successfully!" });
+  } catch (err) {
+    console.error("Add update error:", err);
+    res.status(500).json({ success: false, message: err.message || "Failed to publish update." });
+  }
+});
+
+// 4. Delete an old update (Admin password protected)
+app.delete("/api/updates/:id", async (req, res) => {
+  try {
+    const { password } = req.body || {};
+    if (password !== ADMIN_PASS) {
+      return res.status(401).json({ success: false, message: "Wrong Admin Password!" });
+    }
+    await RegulatoryUpdate.findByIdAndDelete(req.params.id);
+    res.json({ success: true, message: "Update deleted!" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Failed to delete update." });
+  }
+});
+
+// ================= CONTACT / CONSULTATION FORM =================
 const contactSchema = new mongoose.Schema({
   name: String,
   email: String,
@@ -137,7 +233,6 @@ const contactSchema = new mongoose.Schema({
 
 const Contact = mongoose.model("Contact", contactSchema);
 
-// POST API for Contact / Consultation Form (Protected)
 app.post("/api/contact", contactRateLimiter, async (req, res) => {
   try {
     const body = req.body || {};
@@ -155,7 +250,6 @@ app.post("/api/contact", contactRateLimiter, async (req, res) => {
       });
     }
 
-    // Block duplicate submission from same phone or email within cooldown window
     const cooldownSince = new Date(Date.now() - DUPLICATE_COOLDOWN_MS);
     const duplicateFilters = [{ normalizedPhone }];
     if (email) {
@@ -186,7 +280,6 @@ app.post("/api/contact", contactRateLimiter, async (req, res) => {
     });
     await newContact.save();
 
-    // Send Email Notification to info@wedocertification.com
     try {
       const info = await mailTransporter.sendMail({
         from: `"WeDo Certification" <${SMTP_USER}>`,
